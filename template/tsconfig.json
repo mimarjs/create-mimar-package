@@ -1,0 +1,21 @@
+{
+    // Type checking for the package and its tests. Node runs the tests' TypeScript directly; the published files are
+    // compiled by tsconfig.build.json.
+    "compilerOptions": {
+        "target": "es2024",
+        "lib": ["es2024", "esnext.temporal"],
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "strict": true,
+        "exactOptionalPropertyTypes": true,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitOverride": true,
+        "erasableSyntaxOnly": true,
+        "verbatimModuleSyntax": true,
+        "allowImportingTsExtensions": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "types": ["node"]
+    },
+    "include": ["src", "tests"]
+}

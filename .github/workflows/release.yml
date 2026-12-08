@@ -1,0 +1,82 @@
+# Releases are made only by this workflow, never from a developer machine.
+#
+# On every push to main it checks, tests and packs, and prints what would be published (the dry run).
+#
+# To publish: version on main first (`pnpm changeset version`, committed), then run this workflow by hand with "publish".
+# The publish job runs in the protected `release` environment, which waits for the owner's approval, and publishes with
+# npm trusted publishing (OpenID Connect, no token) as a staged release: nothing is installable until the owner approves
+# it on npmjs.com with 2FA. changesets publishes an alpha under `latest` while every version of the package is an alpha.
+name: Release
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+        inputs:
+            publish:
+                description: Publish the version on main (staged; approve it on npmjs.com afterwards)
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+concurrency:
+    group: release
+    cancel-in-progress: false
+
+jobs:
+    dry-run:
+        if: ${{ !inputs.publish }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: "26.x"
+                  # The newest Node 26: without this a runner may use an older 26 it has cached.
+                  check-latest: true
+                  cache: pnpm
+                  registry-url: https://registry.npmjs.org
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm check
+            - run: pnpm build
+            - run: pnpm test
+            - name: What would be published
+              run: |
+                  npm pack --dry-run
+                  pnpm changeset status --verbose || true
+
+    publish:
+        if: ${{ inputs.publish }}
+        runs-on: ubuntu-latest
+        environment: release
+        permissions:
+            contents: write
+            pull-requests: write
+            id-token: write
+        steps:
+            - uses: actions/checkout@v5
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: "26.x"
+                  # The newest Node 26: without this a runner may use an older 26 it has cached.
+                  check-latest: true
+                  cache: pnpm
+                  registry-url: https://registry.npmjs.org
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm check
+            - run: pnpm build
+            - run: pnpm test
+            - name: Refuse unversioned changes
+              run: |
+                  if ls .changeset/*.md 2>/dev/null | grep -v README.md; then
+                      echo "These changesets are not versioned yet. Run pnpm changeset version on main, commit, and run this again." >&2
+                      exit 1
+                  fi
+            # Stages the packages (stagedPublishing in .changeset/config.json), tags the commit and makes the GitHub release.
+            - uses: changesets/action@v2
+              with:
+                  publish-script: pnpm changeset publish
