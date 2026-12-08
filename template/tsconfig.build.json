@@ -1,0 +1,12 @@
+{
+    // What npm publishes: dist/, as JavaScript with declarations, since Node strips no types inside node_modules.
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "src",
+        "outDir": "dist",
+        "declaration": true,
+        "rewriteRelativeImportExtensions": true,
+        "noEmit": false
+    },
+    "include": ["src"]
+}

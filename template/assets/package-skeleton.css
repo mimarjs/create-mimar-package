@@ -1,0 +1,4 @@
+/* A file the package serves at /vendor/package-skeleton/package-skeleton.css. Link to it with vendorAsset('package-skeleton', 'package-skeleton.css'). */
+.package-skeleton {
+    font-weight: 600;
+}
