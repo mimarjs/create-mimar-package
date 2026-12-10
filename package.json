@@ -1,6 +1,6 @@
 {
     "name": "create-mimar-package",
-    "version": "0.0.0",
+    "version": "0.0.1-alpha.1",
     "description": "Create a package for Mimar applications: npm create mimar-package@latest",
     "license": "MIT",
     "repository": {

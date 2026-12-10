@@ -7,7 +7,7 @@ import type { Names } from './names.ts'
 import { type PartName, partOf, render } from './parts.ts'
 
 /** The versions of mimarjs a new package works with: its peer dependency, and its dev dependency unless --mimar says otherwise. */
-export const mimarRange = '~0.0.1-alpha.2'
+export const mimarRange = '~0.0.1-alpha.3'
 const typescriptRange = '^7.0.2'
 const nodeTypesRange = '^26.6.11'
 
