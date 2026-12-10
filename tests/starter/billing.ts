@@ -6,15 +6,13 @@ import { existsSync } from 'node:fs'
 import { cache } from 'mimarjs/cache'
 import { head } from 'mimarjs/view'
 import { Billing, BillingItem } from 'mimar-billing'
-import { users } from 'app/database/factories/user'
 import { test } from 'app/tests/setup'
 
 const env = { BILLING_KEY: 'test-key' }
 
 test("the package's page renders, and the application's pages carry its header", { env }, async (app) => {
     ;(await app.get('/billing')).assertOk().assertSee('<h1>Hello, world!</h1>').assertHeader('x-billing', 'on')
-    const user = await app.create(users)
-    ;(await app.actingAs(user).get('/dashboard')).assertOk().assertInertia('Dashboard').assertHeader('x-billing', 'on')
+    ;(await app.get('/')).assertOk().assertInertia('Welcome').assertHeader('x-billing', 'on')
 })
 
 test('its webhook takes the key, outside the web group, and answers 401 without it', { env }, async (app) => {
